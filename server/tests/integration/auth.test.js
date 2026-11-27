@@ -31,7 +31,17 @@ describe('TC-AUTH-01 User registration', () => {
   test('rejects weak input with field details', async () => {
     const res = await request(app).post('/api/auth/register').send({ full_name: 'A', email: 'not-an-email', password: 'short' });
     expect(res.status).toBe(400);
-    expect(res.body.details.map((d) => d.path[0]).sort()).toEqual(['email', 'full_name', 'password']);
+    // A short password breaks several rules at once, so compare the fields that failed, not the message count.
+    expect([...new Set(res.body.details.map((d) => d.path[0]))].sort()).toEqual(['email', 'full_name', 'password']);
+  });
+
+  test('requires a capital letter, a number and a special character in the password', async () => {
+    const weak = { 'password123!': 'capital letter', 'Password!!': 'number', Password123: 'special character' };
+    for (const [password, missing] of Object.entries(weak)) {
+      const res = await request(app).post('/api/auth/register').send({ full_name: 'Weak Password', email: 'weak@example.com', password });
+      expect(res.status).toBe(400);
+      expect(res.body.details.map((d) => d.message).join(' ')).toContain(missing);
+    }
   });
 });
 

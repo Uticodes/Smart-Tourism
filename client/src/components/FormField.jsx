@@ -15,10 +15,10 @@ function EyeIcon({ open }) {
  * Label, input and inline error, wired together for screen readers.
  * Password fields get a show/hide button so people can check what they typed.
  */
-export default function FormField({ id, label, error, hint, type, ...inputProps }) {
+export default function FormField({ id, label, error, hint, type, 'aria-describedby': extraDescribedBy, ...inputProps }) {
   const [visible, setVisible] = useState(false);
   const isPassword = type === 'password';
-  const describedBy = [error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(' ') || undefined;
+  const describedBy = [error && `${id}-error`, hint && `${id}-hint`, extraDescribedBy].filter(Boolean).join(' ') || undefined;
   return (
     <div>
       <label htmlFor={id} className="label">{label}</label>
